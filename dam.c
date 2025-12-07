@@ -25,7 +25,7 @@
 
 enum { ClkTagBar, ClkLayout, ClkMode, ClkTitle, ClkStatus }; /* clicks */
 
-enum { SchemeNorm, SchemeSel };
+enum { SchemeNorm, SchemeSel, SchemeTitle };
 
 typedef struct {
 	uint32_t wl_name;
@@ -218,8 +218,6 @@ static void
 bar_draw(Bar *bar)
 {
 	int x = 0, w, tw = 0;
-	int boxs = bar->drw->font->height / 9;
-	int boxw = bar->drw->font->height / 6 + 2;
 	unsigned int i;
 	DrwBuf *buf;
 
@@ -239,13 +237,11 @@ bar_draw(Bar *bar)
 	}
 
 	for (i = 0; i < LENGTH(tags); i++) {
+		if (!(bar->ctags & 1 << i || bar->mtags & 1 << i))
+			continue;
 		w = TEXTW(bar, tags[i]);
 		drwl_setscheme(bar->drw, colors[bar->mtags & 1 << i ? SchemeSel : SchemeNorm]);
 		drwl_text(bar->drw, x, 0, w, bar->height, bar->lrpad / 2, tags[i], bar->urg & 1 << i);
-		if (bar->ctags & 1 << i)
-			drwl_rect(bar->drw, x + boxs, boxs, boxw, boxw,
-				bar->mtags & 1 << i && bar == selbar,
-				bar->urg & 1 << i);
 		x += w;
 	}
 
@@ -261,7 +257,7 @@ bar_draw(Bar *bar)
 	x = drwl_text(bar->drw, x, 0, w, bar->height, bar->lrpad / 2, bar->layout, 0);
 
 	if ((w = bar->width - tw - x) > bar->height) {
-		drwl_setscheme(bar->drw, colors[bar == selbar && bar->title ? SchemeSel : SchemeNorm]);
+		drwl_setscheme(bar->drw, colors[bar == selbar && bar->title ? SchemeTitle : SchemeNorm]);
 		if (bar->title)
 			drwl_text(bar->drw, x, 0, w, bar->height, bar->lrpad / 2, bar->title, 0);
 		else
@@ -575,16 +571,18 @@ pointer_handle_frame(void *data, struct wl_pointer *wl_pointer)
 	int lw, mw = 0;
 	Arg arg = {0};
 	unsigned int i = 0, x = 0;
-	unsigned int tag, click;
+	unsigned int tag = 0, click;
 
 	if (!pointer.button)
 		return;
 
 	lw = TEXTW(selbar, selbar->layout);
 
-	do
+	do {
+		if (!(selbar->ctags & 1 << i || selbar->mtags & 1 << i))
+			continue;
 		x += TEXTW(selbar, tags[i]);
-	while (pointer.x >= x && ++i < LENGTH(tags));
+	} while (pointer.x >= x && ++i < LENGTH(tags));
 
 	if (i < LENGTH(tags)) {
 		click = ClkTagBar;
