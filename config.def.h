@@ -1,11 +1,12 @@
 /* appearance */
 static int showbar           = 1; /* 0 means no bar */
 static int topbar            = 1; /* 0 means bottom bar */
-static const char *fonts[]   = { "monospace:size=10" };
+static const char *fonts[]   = { "Maple Mono Normal NL NF CN:size=10" };
 static uint32_t colors[][3]  = {
 	/*               fg          bg         */
-	[SchemeNorm] = { 0xbbbbbbff, 0x222222ff },
-	[SchemeSel]  = { 0xeeeeeeff, 0x005577ff },
+	[SchemeNorm]  = { 0xcdd6f4ff, 0x000000ff },
+	[SchemeSel]   = { 0x000000ff, 0xb4befeff },
+	[SchemeTitle] = { 0xcdd6f4ff, 0x000000ff },
 };
 
 /* tagging */
